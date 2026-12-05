@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MediQueue - Queue Status</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf5f4;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 450px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #087f75;
+        }
+
+        .token {
+            font-size: 38px;
+            font-weight: bold;
+            color: #087f75;
+            margin: 20px;
+        }
+
+        p {
+            font-size: 17px;
+            margin: 15px;
+        }
+
+        button {
+            background: #087f75;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>MediQueue</h1>
+        <h2>Queue Status</h2>
+
+        <p>Your Token Number</p>
+        <div class="token" id="tokenNumber">Loading...</div>
+
+        <p><b>Health Centre:</b>
+            <span id="phc"></span>
+        </p>
+
+        <p><b>Department:</b>
+            <span id="department"></span>
+        </p>
+
+        <p><b>Currently Serving:</b>
+            <span id="currentServing">G000</span>
+        </p>
+
+        <p><b>Patients Ahead:</b>
+            <span id="patientsAhead">0</span>
+        </p>
+
+        <p><b>Status:</b>
+            <span id="status">Waiting</span>
+        </p>
+
+        <button onclick="location.reload()">
+            Refresh Status
+        </button>
+
+        <button onclick="window.location.href='dashboard.html'">
+            Back to Dashboard
+        </button>
+
+    </div>
+
+    <script>
+        let myToken = localStorage.getItem("myToken");
+
+        let selectedPHC =
+            localStorage.getItem("selectedPHC") || "Not selected";
+
+        let selectedDepartment =
+            localStorage.getItem("selectedDepartment") || "Not selected";
+
+        document.getElementById("tokenNumber").textContent =
+            myToken || "No Token Found";
+
+        document.getElementById("phc").textContent =
+            selectedPHC;
+
+        document.getElementById("department").textContent =
+            selectedDepartment;
+
+        if (myToken) {
+            let myNumber = Number(myToken.substring(1));
+
+            let currentNumber = Number(
+                localStorage.getItem("currentServing") || 0
+            );
+
+            let ahead = Math.max(0, myNumber - currentNumber - 1);
+
+            document.getElementById("patientsAhead").textContent =
+                ahead;
+
+            document.getElementById("currentServing").textContent =
+                "G" + String(currentNumber).padStart(3, "0");
+
+            document.getElementById("status").textContent =
+                ahead === 0 ? "Your turn or being served" : "Waiting";
+        }
+    </script>
+
+</body>
+</html>

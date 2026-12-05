@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue - Department Selection</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f7f7;
+            color: #263b3b;
+        }
+
+        header {
+            background: #087f75;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #087f75;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+        }
+
+        .department {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .department.selected {
+            border-color: #087f75;
+        }
+
+        .department h3 {
+            margin-top: 0;
+        }
+
+        button {
+            background: #087f75;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .continue {
+            width: 100%;
+            margin-top: 15px;
+            padding: 15px;
+            font-size: 16px;
+        }
+
+        #message {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>MediQueue</h1>
+    <p>Digital Healthcare Queue Management System</p>
+</header>
+
+<div class="container">
+
+    <h2>Select Department</h2>
+
+    <p class="subtitle" id="phcName"></p>
+
+    <div class="department">
+        <h3>General Medicine</h3>
+        <p>General health consultation and treatment.</p>
+        <button onclick="selectDepartment('General Medicine', this)">
+            Select
+        </button>
+    </div>
+
+    <div class="department">
+        <h3>Paediatrics</h3>
+        <p>Healthcare services for children.</p>
+        <button onclick="selectDepartment('Paediatrics', this)">
+            Select
+        </button>
+    </div>
+
+    <div class="department">
+        <h3>Gynaecology</h3>
+        <p>Women's healthcare services.</p>
+        <button onclick="selectDepartment('Gynaecology', this)">
+            Select
+        </button>
+    </div>
+
+    <div class="department">
+        <h3>Other Services</h3>
+        <p>Other available healthcare services.</p>
+        <button onclick="selectDepartment('Other Services', this)">
+            Select
+        </button>
+    </div>
+
+    <button class="continue" onclick="continueNext()">
+        Continue
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+    let selectedDepartment = "";
+
+    document.getElementById("phcName").textContent =
+        "Selected PHC: " +
+        (localStorage.getItem("selectedPHC") || "Not selected");
+
+    function selectDepartment(name, button) {
+
+        selectedDepartment = name;
+
+        document.querySelectorAll(".department").forEach(card => {
+            card.classList.remove("selected");
+        });
+
+        button.parentElement.classList.add("selected");
+
+        document.getElementById("message").textContent =
+            name + " selected successfully!";
+    }
+
+    function continueNext() {
+
+        if (selectedDepartment === "") {
+            document.getElementById("message").textContent =
+                "Please select a department first!";
+            return;
+        }
+
+        localStorage.setItem(
+            "selectedDepartment",
+            selectedDepartment
+        );
+
+        alert("Department selected successfully!");
+
+        window.location.href = "token.html";
+
+    }
+
+</script>
+
+</body>
+</html>

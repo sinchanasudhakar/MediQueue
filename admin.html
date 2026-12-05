@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MediQueue - Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf5f4;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #087f72;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000015;
+        }
+
+        .card h2 {
+            color: #087f72;
+            font-size: 30px;
+        }
+
+        .card p {
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #087f72;
+            color: white;
+        }
+
+        button {
+            margin: 20px;
+            padding: 12px 20px;
+            background: #087f72;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>MediQueue Admin Dashboard</h1>
+    <p>Primary Health Centre Management</p>
+
+    <div class="summary">
+
+        <div class="card">
+            <p>Total Patients</p>
+            <h2 id="totalPatients">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Bookings</p>
+            <h2 id="totalBookings">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Waiting Patients</p>
+            <h2 id="waitingPatients">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Completed Bookings</p>
+            <h2 id="completedBookings">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Cancelled Bookings</p>
+            <h2 id="cancelledBookings">0</h2>
+        </div>
+
+    </div>
+
+    <h2>Department-wise Statistics</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Department</th>
+                <th>Total Bookings</th>
+                <th>Waiting</th>
+                <th>Completed</th>
+                <th>Cancelled</th>
+            </tr>
+        </thead>
+
+        <tbody id="departmentStats"></tbody>
+    </table>
+
+    <button onclick="loadAdminDashboard()">
+        Refresh Reports
+    </button>
+
+</div>
+
+<script>
+
+function loadAdminDashboard() {
+
+    const bookings = JSON.parse(
+        localStorage.getItem("mediQueueBookings") || "[]"
+    );
+
+    const patients = JSON.parse(
+        localStorage.getItem("mediQueuePatients") || "[]"
+    );
+
+    document.getElementById("totalPatients").textContent =
+        patients.length;
+
+    document.getElementById("totalBookings").textContent =
+        bookings.length;
+
+    document.getElementById("waitingPatients").textContent =
+        bookings.filter(b => b.status === "Waiting").length;
+
+    document.getElementById("completedBookings").textContent =
+        bookings.filter(b => b.status === "Completed").length;
+
+    document.getElementById("cancelledBookings").textContent =
+        bookings.filter(b => b.status === "Cancelled").length;
+
+    const departments = [
+        "General Medicine",
+        "Pediatrics",
+        "Maternal Health",
+        "Dental Care",
+        "Immunization"
+    ];
+
+    document.getElementById("departmentStats").innerHTML =
+        departments.map(department => {
+
+            const deptBookings = bookings.filter(
+                b => b.department === department
+            );
+
+            return `
+                <tr>
+                    <td>${department}</td>
+                    <td>${deptBookings.length}</td>
+                    <td>${deptBookings.filter(b => b.status === "Waiting").length}</td>
+                    <td>${deptBookings.filter(b => b.status === "Completed").length}</td>
+                    <td>${deptBookings.filter(b => b.status === "Cancelled").length}</td>
+                </tr>
+            `;
+
+        }).join("");
+}
+
+document.addEventListener("DOMContentLoaded", loadAdminDashboard);
+
+</script>
+
+</body>
+</html>

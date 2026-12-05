@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MediQueue - Staff Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf5f4;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 { color: #087f75; }
+
+        .number {
+            font-size: 35px;
+            color: #087f75;
+            font-weight: bold;
+            margin: 15px;
+        }
+
+        button, select, input {
+            padding: 12px;
+            margin: 8px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #087f75;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover { background: #065e57; }
+
+        .patient {
+            background: #eaf5f4;
+            padding: 10px;
+            margin: 8px;
+            border-radius: 8px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .summary-box {
+            background: #eaf5f4;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .summary-box strong {
+            display: block;
+            font-size: 25px;
+            color: #087f75;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>MediQueue</h1>
+    <h2>PHC Staff Dashboard</h2>
+
+    <p>Select Department</p>
+
+    <select id="department" onchange="displayQueue()">
+        <option value="General Medicine">General Medicine</option>
+        <option value="Pediatrics">Pediatrics</option>
+        <option value="Maternal Health">Maternal Health</option>
+        <option value="Dental Care">Dental Care</option>
+        <option value="Immunization">Immunization</option>
+    </select>
+
+    <p>Select Appointment Date</p>
+    <input type="date" id="visitDate" onchange="displayQueue()">
+
+    <hr>
+
+    <h2>Queue Summary</h2>
+    <h2>Search Patient</h2>
+<input
+    type="text"
+    id="patientSearch"
+    placeholder="Enter patient name or token number"
+    oninput="searchPatient()"
+>
+<div id="searchResults"></div>
+<hr>
+
+    <div class="summary">
+        <div class="summary-box">
+            Total Patients
+            <strong id="totalPatients">0</strong>
+        </div>
+
+        <div class="summary-box">
+            Waiting
+            <strong id="waitingPatients">0</strong>
+        </div>
+
+        <div class="summary-box">
+            Currently Called
+            <strong id="calledPatients">0</strong>
+        </div>
+
+        <div class="summary-box">
+            Completed
+            <strong id="completedPatients">0</strong>
+        </div>
+    </div>
+
+    <hr>
+
+    <h3>Currently Serving</h3>
+    <div class="number" id="currentToken">None</div>
+
+    <h3>Next Patient</h3>
+    <div class="number" id="nextToken">None</div>
+
+    <button onclick="callNextPatient()">
+        Call Next Patient
+    </button>
+
+    <button onclick="completeCurrentPatient()">
+        Complete Consultation
+    </button>
+
+    <h2>Waiting Patients</h2>
+    <div id="waitingList">No waiting patients yet.</div>
+
+    <h2>Completed Patients</h2>
+    <div id="completedList">No completed patients yet.</div>
+
+    <button onclick="resetQueue()">
+        Reset Queue
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+function getBookings() {
+    return JSON.parse(
+        localStorage.getItem("mediQueueBookings") || "[]"
+    );
+}
+
+function saveBookings(bookings) {
+    localStorage.setItem(
+        "mediQueueBookings",
+        JSON.stringify(bookings)
+    );
+}
+
+function getSelectedBookings() {
+
+    const department =
+        document.getElementById("department").value;
+
+    const date =
+        document.getElementById("visitDate").value;
+
+    return getBookings()
+        .filter(booking =>
+            booking.department === department &&
+            booking.date === date && 
+            booking.status!=="cancelled"
+        )
+        .sort((a, b) => a.position - b.position);
+}
+
+function displayQueue() {
+
+    const bookings = getSelectedBookings();
+
+    const waitingList =
+        document.getElementById("waitingList");
+
+    const completedList =
+        document.getElementById("completedList");
+
+    waitingList.innerHTML = "";
+    completedList.innerHTML = "";
+
+    const currentPatient = bookings.find(
+        booking => booking.status === "Called"
+    );
+
+    const nextPatient = bookings.find(
+        booking => booking.status === "Waiting"
+    );
+
+    document.getElementById("currentToken").textContent =
+        currentPatient ? currentPatient.token : "None";
+
+    document.getElementById("nextToken").textContent =
+        nextPatient ? nextPatient.token : "None";
+
+    const waitingPatients = bookings.filter(
+        booking => booking.status === "Waiting"
+    );
+
+    const completedPatients = bookings.filter(
+        booking => booking.status === "Completed"
+    );
+
+    const calledPatients = bookings.filter(
+        booking => booking.status === "Called"
+    );
+
+    // Update Queue Summary
+    document.getElementById("totalPatients").textContent =
+        bookings.length;
+
+    document.getElementById("waitingPatients").textContent =
+        waitingPatients.length;
+
+    document.getElementById("calledPatients").textContent =
+        calledPatients.length;
+
+    document.getElementById("completedPatients").textContent =
+        completedPatients.length;
+
+    if (waitingPatients.length === 0) {
+        waitingList.textContent = "No waiting patients yet.";
+    }
+
+    waitingPatients.forEach(patient => {
+
+        const item = document.createElement("div");
+        item.className = "patient";
+
+        item.textContent =
+            patient.token + " - " +
+            patient.patientName + " (Waiting)";
+
+        waitingList.appendChild(item);
+    });
+
+    if (completedPatients.length === 0) {
+        completedList.textContent =
+            "No completed patients yet.";
+    }
+
+    completedPatients.forEach(patient => {
+
+        const item = document.createElement("div");
+        item.className = "patient";
+
+        item.textContent =
+            patient.token + " - " +
+            patient.patientName + " (Completed)";
+
+        completedList.appendChild(item);
+    });
+}
+function searchPatient() {
+    const searchValue = document.getElementById("patientSearch")
+        .value.toLowerCase().trim();
+
+    const results = document.getElementById("searchResults");
+    const bookings = getSelectedBookings();
+
+    const matches = bookings.filter(patient =>
+        (patient.patientName || "").toLowerCase().includes(searchValue) ||
+        (patient.token || "").toLowerCase().includes(searchValue)
+    );
+
+    if (!searchValue) {
+        results.innerHTML = "";
+        return;
+    }
+
+    if (matches.length === 0) {
+        results.innerHTML = "<p>No patients found.</p>";
+        return;
+    }
+
+    results.innerHTML = matches.map(patient => `
+        <p>
+            <strong>${patient.patientName}</strong> -
+            ${patient.token} -
+            ${patient.status}
+        </p>
+    `).join("");
+}
+
+function callNextPatient() {
+
+    let bookings = getBookings();
+    const selected = getSelectedBookings();
+
+    const currentPatient = selected.find(
+        booking => booking.status === "Called"
+    );
+
+    if (currentPatient) {
+        document.getElementById("message").textContent =
+            "Complete the current consultation first.";
+        return;
+    }
+
+    const nextPatient = selected.find(
+        booking => booking.status === "Waiting"
+    );
+
+    if (!nextPatient) {
+        document.getElementById("message").textContent =
+            "No waiting patients.";
+        return;
+    }
+
+    const index = bookings.findIndex(
+        booking =>
+            booking.token === nextPatient.token &&
+            booking.date === nextPatient.date &&
+            booking.department === nextPatient.department
+    );
+
+    if (index === -1) return;
+
+    bookings[index].status = "Called";
+
+    saveBookings(bookings);
+    displayQueue();
+
+    document.getElementById("message").textContent =
+        "Now calling " + nextPatient.token +
+        " - " + nextPatient.patientName;
+}
+
+function completeCurrentPatient() {
+
+    let bookings = getBookings();
+    const selected = getSelectedBookings();
+
+    const currentPatient = selected.find(
+        booking => booking.status === "Called"
+    );
+
+    if (!currentPatient) {
+        document.getElementById("message").textContent =
+            "No patient is currently being served.";
+        return;
+    }
+
+    const index = bookings.findIndex(
+        booking =>
+            booking.token === currentPatient.token &&
+            booking.date === currentPatient.date &&
+            booking.department === currentPatient.department
+    );
+
+    if (index === -1) return;
+
+    bookings[index].status = "Completed";
+
+    saveBookings(bookings);
+    displayQueue();
+
+    document.getElementById("message").textContent =
+        currentPatient.token + " consultation completed!";
+}
+
+function resetQueue() {
+
+    if (!confirm("Reset this department's queue?")) {
+        return;
+    }
+
+    let bookings = getBookings();
+
+    const department =
+        document.getElementById("department").value;
+
+    const date =
+        document.getElementById("visitDate").value;
+
+    bookings.forEach(booking => {
+
+        if (booking.department === department &&
+            booking.date === date) {
+
+            booking.status = "Waiting";
+        }
+    });
+
+    saveBookings(bookings);
+    displayQueue();
+
+    document.getElementById("message").textContent =
+        "Queue has been reset.";
+}
+
+function getLocalDate() {
+
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+document.getElementById("visitDate").value = getLocalDate();
+document.getElementById("visitDate").min = getLocalDate();
+
+displayQueue();
+
+</script>
+
+</body>
+</html>

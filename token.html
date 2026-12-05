@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue - Queue Token</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f7f7;
+            text-align: center;
+        }
+
+        header {
+            background: #087f75;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .token {
+            font-size: 55px;
+            color: #087f75;
+            font-weight: bold;
+            margin: 25px;
+        }
+
+        .details {
+            color: #555;
+            line-height: 2;
+        }
+
+        button {
+            background: #087f75;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>MediQueue</h1>
+    <p>Digital Healthcare Queue Management System</p>
+</header>
+
+<div class="container">
+
+    <h2>Appointment Confirmed!</h2>
+
+    <p>Your Queue Token Number</p>
+
+    <div class="token" id="tokenNumber">--</div>
+
+    <div class="details">
+        <p><b>Health Centre:</b> <span id="phc"></span></p>
+        <p><b>Department:</b> <span id="department"></span></p>
+        <p><b>Status:</b> Waiting</p>
+    </div>
+
+    <p>Please wait for your turn.</p>
+
+    <button onclick="window.print()">Print Token</button>
+    <br><br>
+
+    <button onclick="window.location.href='queue.html'">
+        View Queue Status
+    </button>
+
+</div>
+
+<script>
+
+    let count = Number(localStorage.getItem("tokenCount") || 0);
+    count++;
+
+    localStorage.setItem("tokenCount", count);
+
+    let token = "G" + String(count).padStart(3, "0");
+    localStorage.setItem("myToken",token);
+    //Get registered patient details
+    const patient = JSON.parse(
+        localStorage.getItem("queuePatients") || "{}"
+    );
+
+    // Add patient and token to waiting list
+queuePatients.push({
+    token: token,
+    name: patient.name || "Unknown Patient",
+    phc: localStorage.getItem("selectedPHC"),
+    department: localStorage.getItem("selectedDepartment"),
+    status: "Waiting"
+});
+
+// Save waiting list
+localStorage.setItem(
+    "queuePatients",
+    JSON.stringify(queuePatients)
+);
+
+    document.getElementById("tokenNumber").textContent = token;
+
+    document.getElementById("phc").textContent =
+        localStorage.getItem("selectedPHC") || "Not selected";
+
+    document.getElementById("department").textContent =
+        localStorage.getItem("selectedDepartment") || "Not selected";
+
+</script>
+
+</body>
+</html>

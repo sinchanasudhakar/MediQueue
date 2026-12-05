@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue - Select PHC</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f7f7;
+            color: #263b3b;
+        }
+
+        header {
+            background: #087f75;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #087f75;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .phc-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+        }
+
+        .phc-card.selected {
+            border-color: #087f75;
+        }
+
+        .phc-card h3 {
+            margin-top: 0;
+        }
+
+        .phc-card p {
+            color: #666;
+        }
+
+        button {
+            background: #087f75;
+            color: white;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #05645c;
+        }
+
+        .continue-btn {
+            width: 100%;
+            margin-top: 15px;
+            padding: 14px;
+            font-size: 16px;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>MediQueue</h1>
+    <p>Digital Healthcare Queue Management System</p>
+</header>
+
+<div class="container">
+
+    <h2>Select Your Health Centre</h2>
+
+    <p class="subtitle">
+        Choose a Primary Health Centre (PHC) to continue.
+    </p>
+
+    <div class="phc-card">
+        <h3>PHC - Mysuru</h3>
+        <p>Primary Health Centre</p>
+        <button onclick="selectPHC('PHC - Mysuru', this)">
+            Select PHC
+        </button>
+    </div>
+
+    <div class="phc-card">
+        <h3>PHC - Channarayapatna</h3>
+        <p>Primary Health Centre</p>
+        <button onclick="selectPHC('PHC - Channarayapatna', this)">
+            Select PHC
+        </button>
+    </div>
+
+    <div class="phc-card">
+        <h3>PHC - Hassan</h3>
+        <p>Primary Health Centre</p>
+        <button onclick="selectPHC('PHC - Hassan', this)">
+            Select PHC
+        </button>
+    </div>
+
+    <button class="continue-btn" onclick="continueNext()">
+        Continue
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<footer>
+    © 2026 MediQueue | Digital Healthcare
+</footer>
+
+<script>
+    let selectedPHC = "";
+
+    function selectPHC(name, button) {
+
+        selectedPHC = name;
+
+        document.querySelectorAll(".phc-card").forEach(card => {
+            card.classList.remove("selected");
+        });
+
+        button.parentElement.classList.add("selected");
+
+        document.getElementById("message").textContent =
+            name + " selected successfully!";
+    }
+
+    function continueNext() {
+
+        if (selectedPHC === "") {
+            document.getElementById("message").textContent =
+                "Please select a PHC first!";
+            return;
+        }
+
+        localStorage.setItem("selectedPHC", selectedPHC);
+
+        alert("PHC selected successfully!");
+
+        window.location.href = "department.html";
+    }
+</script>
+
+</body>
+</html>

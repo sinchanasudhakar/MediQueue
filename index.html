@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue - Healthcare Queue System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <div class="logo">MediQueue<span>.</span></div>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#contact">Contact</a>
+        </nav>
+
+        <button class="login-btn"
+         onclick="showRoleSelection()">
+            Login
+        </button>
+    </header>
+
+    <!-- Homepage -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <p class="tagline">SMART HEALTHCARE MANAGEMENT</p>
+
+            <h1>
+                Your Health Matters.
+                <span>Your Time Matters Too.</span>
+            </h1>
+
+            <p class="description">
+                Book your healthcare token online, track your
+                queue position and save valuable waiting time.
+                Healthcare made simpler with MediQueue.
+            </p>
+
+            <div class="login-btn">
+                <button onclick="showRoleSelection()">
+                    Get Started
+                </button>
+
+                <button class="secondary" onclick="showRoleSelection()">
+                    Login
+                </button>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <div class="medical-icon">+</div>
+            <h2>Smart Healthcare</h2>
+            <p>Less waiting. Better care.</p>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <h2>About MediQueue</h2>
+        <p>
+            MediQueue is a digital queue management system
+            designed to simplify patient flow in healthcare
+            centres and reduce unnecessary waiting time.
+        </p>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <h2>Our Services</h2>
+
+        <div class="service-container">
+            <div class="service-card">
+                <h3>Online Token Booking</h3>
+                <p>Book your token without standing in long queues.</p>
+            </div>
+
+            <div class="service-card">
+                <h3>Live Queue Tracking</h3>
+                <p>Check your token position and waiting status.</p>
+            </div>
+
+            <div class="service-card">
+                <h3>Patient Management</h3>
+                <p>Help healthcare staff manage patient queues.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <h2>MediQueue</h2>
+        <p>Making healthcare visits easier and smarter.</p>
+        <p>© 2026 MediQueue. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

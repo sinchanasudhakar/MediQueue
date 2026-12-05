@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue - Patient Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+   <div style="text-align:center; margin:30px;">
+    <a href="phc.html"
+       style="background:#087f75;
+       color:white;
+       padding:15px 25px;
+       text-decoration:none;
+       border-radius:8px;
+       font-size:18px;">
+       Select Health Centre
+    </a>
+</div>
+<header>
+    <div class="logo">MediQueue<span>.</span></div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="#booking">Book Token</a>
+        <a href="#status">Queue Status</a>
+    </nav>
+    <button class="login-btn" onclick="logout()">Logout</button>
+</header>
+
+<main class="dashboard">
+<!-- PATIENT QUEUE STATUS -->
+<section id="status" class="status-section">
+
+    <h2>My Queue Status</h2>
+
+    <div class="status-card">
+
+        <p>My Token Number</p>
+        <h1 id="myToken">Not booked</h1>
+
+        <p>Department</p>
+        <h3 id="myDepartment">--</h3>
+
+        <p>Currently Serving</p>
+        <h3 id="servingToken">--</h3>
+
+        <p>Patients Ahead</p>
+        <h3 id="patientsAhead">--</h3>
+
+        <p>Estimated Waiting Time</p>
+        <h3 id="estimatedWait">--</h3>
+
+        <p>Booking Status</p>
+        <h3 id="myBookingStatus">--</h3>
+
+        <button onclick="checkQueueStatus()">
+            Refresh Queue Status
+        </button>
+
+        <p id="statusMessage"></p>
+
+    </div>
+
+</section> 
+<!-- BOOKING HISTORY -->
+<section id="history" class="status-section">
+    <h2>My Booking History</h2>
+
+    <div class="status-card">
+        <div id="bookingHistory">
+            Loading booking history...
+        </div>
+    </div>
+</section>
+
+    <section class="welcome-card">
+        <div>
+            <p>PRIMARY HEALTH CENTRE</p>
+            <h1>Welcome, <span id="patientName">Patient</span>!</h1>
+            <p>Manage your healthcare visit with MediQueue.</p>
+        </div>
+        <div class="welcome-symbol">+</div>
+    </section>
+
+    <section class="dashboard-stats">
+        <div class="stat-card">
+            <h3>Your Token</h3>
+            <p id="statToken">--</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Queue Position</h3>
+            <p id="statPosition">--</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Estimated Wait</h3>
+            <p id="statWait">--</p>
+        </div>
+    </section>
+
+    <section class="booking-section" id="booking">
+        <h2>Book Your Healthcare Token</h2>
+        <p>Select a department to book your consultation.</p>
+
+        <form id="bookingForm">
+
+            <label for="department">Select Department</label>
+
+            <select id="department" required>
+                <option value="">Choose department</option>
+                <option value="General Medicine">General Medicine</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Maternal Health">Maternal Health</option>
+                <option value="Dental Care">Dental Care</option>
+                <option value="Immunization">Immunization</option>
+            </select>
+
+            <label for="visitDate">Visit Date</label>
+            <input type="date" id="visitDate" required>
+
+            <button type="submit" class="main-btn">
+                Generate My Token
+            </button>
+        </form>
+
+        <p id="bookingMessage" class="form-message"></p>
+    </section>
+
+    <section class="token-section hidden" id="tokenCard">
+        <h2>Your Booking Confirmation</h2>
+
+        <div class="token-number">
+            <p>YOUR TOKEN NUMBER</p>
+            <h1 id="tokenNumber">GM-001</h1>
+        </div>
+
+        <div class="token-details">
+            <p><strong>Department:</strong>
+                <span id="tokenDepartment"></span></p>
+
+            <p><strong>Visit Date:</strong>
+                <span id="tokenDate"></span></p>
+
+            <p><strong>Queue Position:</strong>
+                <span id="queuePosition"></span></p>
+
+            <p><strong>Estimated Waiting Time:</strong>
+                <span id="waitingTime"></span></p>
+
+            <p><strong>Status:</strong>
+                <span id="tokenStatus">Waiting</span></p>
+        </div>
+
+        <p class="notice">
+            Please arrive at the PHC before your turn.
+        </p>
+    </section>
+
+    <section class="queue-section" id="status">
+        <h2>Queue Status</h2>
+        <p id="queueSummary">
+            Book a token to see your queue information.
+        </p>
+    </section>
+
+    <section class="history-section">
+        <h2>My Previous Bookings</h2>
+        <div id="bookingHistory">
+            <p>No previous bookings yet.</p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <h2>MediQueue</h2>
+    <p>Smart Digital Queue Management for PHCs</p>
+    <p>© 2026 MediQueue</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
