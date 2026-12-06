@@ -19,10 +19,15 @@
             <a href="#contact">Contact</a>
         </nav>
 
-        <button class="login-btn"
-         onclick="showRoleSelection()">
-            Login
-        </button>
+        <div class="login-options">
+    <button class="login-btn" onclick="showLogin()">
+        Patient Login
+    </button>
+
+    <button class="login-btn" onclick="window.location.href='staff.html'">
+        Staff Login
+    </button>
+</div>
     </header>
 
     <!-- Homepage -->
@@ -42,12 +47,12 @@
             </p>
 
             <div class="login-btn">
-                <button onclick="showRoleSelection()">
+                <button onclick="showLogin()">
                     Get Started
                 </button>
 
-                <button class="secondary" onclick="showRoleSelection()">
-                    Login
+                <button class="secondary" onclick="showLogin()">
+                     Patient Login
                 </button>
             </div>
         </div>

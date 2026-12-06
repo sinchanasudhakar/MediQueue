@@ -64,12 +64,19 @@ function sendOTP() {
         return;
     }
 
+    const patient = JSON.parse(
+        localStorage.getItem("mediQueueRegisteredPatient") || "{}"
+    );
+
+    if (!patient.phone || patient.phone !== phone) {
+        message.textContent = "This mobile number is not registered. Please register first.";
+        return;
+    }
+
     demoOTP = "123456";
 
     document.getElementById("otpArea").classList.remove("hidden");
-
-    message.textContent =
-        "Demo OTP: 123456. No SMS has been sent.";
+    message.textContent = "Demo OTP: 123456. No SMS has been sent.";
 }
 
 function verifyOTP() {
@@ -77,18 +84,17 @@ function verifyOTP() {
     const phone = document.getElementById("phoneNumber").value.trim();
     const message = document.getElementById("otpMessage");
 
+    const patient = JSON.parse(
+        localStorage.getItem("mediQueueRegisteredPatient") || "{}"
+    );
+
+    if (patient.phone !== phone) {
+        message.textContent = "Please enter your registered mobile number.";
+        return;
+    }
+
     if (enteredOTP === demoOTP && demoOTP !== "") {
-        const patient = {
-            name: "Mobile Patient",
-            phone: phone,
-            email: ""
-        };
-
-        localStorage.setItem(
-            "mediQueuePatient",
-            JSON.stringify(patient)
-        );
-
+        localStorage.setItem("mediQueuePatient", JSON.stringify(patient));
         window.location.href = "dashboard.html";
     } else {
         message.textContent = "Incorrect OTP. Please try again.";
@@ -141,8 +147,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 age: age,
                 gender: gender,
                 phone: phone,
-                email: email
+                email: email,
+                password:password
             };
+
+            localStorage.setItem(
+                "mediQueueRegisteredPatient",
+                JSON.stringify(patient)
+            );
 
             localStorage.setItem(
                 "mediQueuePatient",
@@ -162,24 +174,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const emailForm = document.getElementById("emailForm");
 
-    if (emailForm) {
-        emailForm.addEventListener("submit", function (event) {
-            event.preventDefault();
+if (emailForm) {
+    emailForm.addEventListener("submit", function (event) {
+        event.preventDefault();
 
-            const email = document.getElementById("loginEmail").value.trim();
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
 
-            const patient = JSON.parse(
-                localStorage.getItem("mediQueuePatient") || "{}"
-            );
+        const patient = JSON.parse(
+            localStorage.getItem("mediQueueRegisteredPatient") || "{}"
+        );
 
-            if (!patient.email || patient.email.toLowerCase() !== email.toLowerCase()) {
-                alert("Please register first using this email address.");
-                return;
-            }
+        if (!patient.email || patient.email.toLowerCase() !== email.toLowerCase()) {
+            alert("Please register first using this email address.");
+            return;
+        }
 
-            window.location.href = "dashboard.html";
-        });
-    }
+        if (patient.password !== password) {
+            alert("Incorrect password.");
+            return;
+        }
+
+        localStorage.setItem("mediQueuePatient", JSON.stringify(patient));
+        window.location.href = "dashboard.html";
+    });
+}
 
 
     // =====================================
